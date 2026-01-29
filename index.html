@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo应用 - 数组存储</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .todo-container {
+            background: white;
+            max-width: 500px;
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .todo-header {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .todo-input-wrapper {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+
+        #todo-input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        #todo-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #add-todo-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        #add-todo-btn:hover {
+            background: #5568d3;
+        }
+
+        .todo-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+
+        .todo-item:hover {
+            background: #f8f9fa;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-text {
+            flex-grow: 1;
+            font-size: 15px;
+            word-break: break-word;
+        }
+
+        .todo-item input:checked+.todo-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .todo-delete {
+            padding: 6px 12px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .todo-delete:hover {
+            background: #ff5252;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+        .ai-section {
+            padding: 20px;
+            background: #f0f4ff;
+            border-bottom: 1px solid #ddd;
+            display: none;
+        }
+
+        .ai-section.show {
+            display: block;
+        }
+
+        .ai-key-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        #ai-split-btn {
+            padding: 10px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 8px;
+        }
+
+        #ai-split-btn:hover {
+            background: #5568d3;
+        }
+
+        #ai-split-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #toggle-ai-btn {
+            padding: 8px 12px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        #toggle-ai-btn:hover {
+            background: #777;
+        }
+
+        .ai-provider-select {
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .ai-config {
+            margin-bottom: 10px;
+        }
+
+        .ai-config label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .loading {
+            color: #666;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        #clear-all-btn {
+            padding: 8px 12px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        #clear-all-btn:hover {
+            background: #da190b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="todo-container">
+        <div class="todo-header">
+            <h1>📝 我的待办事项</h1>
+            <button id="clear-all-btn" style="position: absolute; top: 20px; right: 20px; padding: 6px 10px; font-size: 11px;">🗑️ 清除全部</button>
+        </div>
+        <div class="todo-input-wrapper">
+            <input type="text" id="todo-input" placeholder="输入新任务...">
+            <button id="add-todo-btn">添加</button>
+            <button id="toggle-ai-btn">🤖 AI</button>
+        </div>
+        <div class="ai-section" id="ai-section">
+            <div class="ai-config">
+                <label>选择 AI 提供商：</label>
+                <select id="ai-provider" class="ai-provider-select">
+                    <option value="openai">OpenAI (GPT-4o Mini)</option>
+                    <option value="deepseek">DeepSeek</option>
+                    <option value="claude">Claude (Anthropic)</option>
+                </select>
+            </div>
+            <input type="password" id="api-key-input" class="ai-key-input" placeholder="输入 API Key...">
+            <button id="ai-split-btn">AI 拆分任务</button>
+            <div class="loading" id="loading-msg"></div>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+    </div>
+
+    <script>
+        let todos = [];
+        let nextId = 1;
+
+        const STORAGE_KEY = 'my_todos_v1';
+        const STORAGE_NEXTID = 'my_todos_nextId_v1';
+
+        function saveTodos() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+                localStorage.setItem(STORAGE_NEXTID, String(nextId));
+            } catch (e) {
+                console.warn('保存 todos 到 localStorage 失败', e);
+            }
+        }
+
+        function loadTodos() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const rawId = localStorage.getItem(STORAGE_NEXTID);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) todos = parsed;
+                }
+                if (rawId) {
+                    const n = Number(rawId);
+                    if (!Number.isNaN(n)) nextId = n;
+                }
+            } catch (e) {
+                console.warn('从 localStorage 恢复 todos 失败', e);
+            }
+        }
+
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo-btn');
+        const todoList = document.getElementById('todo-list');
+        const toggleAiBtn = document.getElementById('toggle-ai-btn');
+        const aiSection = document.getElementById('ai-section');
+        const apiKeyInput = document.getElementById('api-key-input');
+        const aiProviderSelect = document.getElementById('ai-provider');
+        const aiSplitBtn = document.getElementById('ai-split-btn');
+        const loadingMsg = document.getElementById('loading-msg');
+        const clearAllBtn = document.getElementById('clear-all-btn');
+
+        // ========== AI 函数 ==========
+        async function callAI(prompt, apiKey, provider) {
+            try {
+                if (provider === 'openai') {
+                    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'gpt-4o-mini',
+                            messages: [
+                                { role: 'system', content: '你是一个任务拆分助手，将复杂任务拆分成简单可执行的子任务' },
+                                { role: 'user', content: prompt }
+                            ],
+                            temperature: 0.7
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errData = await res.json();
+                        throw new Error(errData.error?.message || '调用失败');
+                    }
+
+                    const data = await res.json();
+                    return data.choices[0].message.content;
+                } else if (provider === 'deepseek') {
+                    const res = await fetch('https://api.deepseek.com/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'deepseek-chat',
+                            messages: [
+                                { role: 'system', content: '你是一个任务拆分助手，将复杂任务拆分成简单可执行的子任务' },
+                                { role: 'user', content: prompt }
+                            ],
+                            temperature: 0.7
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errData = await res.json();
+                        throw new Error(errData.error?.message || '调用失败');
+                    }
+
+                    const data = await res.json();
+                    return data.choices[0].message.content;
+                } else if (provider === 'claude') {
+                    const res = await fetch('https://api.anthropic.com/v1/messages', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-api-key': apiKey,
+                            'anthropic-version': '2023-06-01'
+                        },
+                        body: JSON.stringify({
+                            model: 'claude-3-5-sonnet-20241022',
+                            max_tokens: 1024,
+                            messages: [
+                                { role: 'user', content: prompt }
+                            ],
+                            system: '你是一个任务拆分助手，将复杂任务拆分成简单可执行的子任务'
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errData = await res.json();
+                        throw new Error(errData.error?.message || '调用失败');
+                    }
+
+                    const data = await res.json();
+                    return data.content[0].text;
+                }
+            } catch (e) {
+                throw new Error(provider + ' 调用错误：' + e.message);
+            }
+        }
+
+        async function aiSplitTodo() {
+            const text = todoInput.value.trim();
+            const apiKey = apiKeyInput.value.trim();
+            const provider = aiProviderSelect.value;
+
+            if (!text) {
+                alert('请输入待办事项');
+                return;
+            }
+
+            if (!apiKey) {
+                alert('请输入 API Key');
+                return;
+            }
+
+            aiSplitBtn.disabled = true;
+            loadingMsg.textContent = '⏳ AI 正在拆分任务...';
+
+            try {
+                const result = await callAI(`把这个任务拆分成 3-5 条可执行的待办事项，每条一行，格式为"1. 任务"：\n"${text}"`, apiKey, provider);
+                const lines = result.split('\n').filter(line => line.trim());
+
+                let count = 0;
+                lines.forEach(line => {
+                    const cleaned = line.replace(/^\d+[\.\)]\s*/, '').replace(/^[-*]\s*/, '').trim();
+                    if (cleaned && cleaned.length > 0) {
+                        todos.push({
+                            id: nextId++,
+                            text: cleaned,
+                            completed: false
+                        });
+                        count++;
+                    }
+                });
+
+                if (count > 0) {
+                    saveTodos();
+                    render();
+                    todoInput.value = '';
+                    loadingMsg.textContent = `✅ 成功拆分成 ${count} 条任务`;
+                    setTimeout(() => {
+                        loadingMsg.textContent = '';
+                    }, 2000);
+                } else {
+                    throw new Error('无法解析 AI 返回的任务');
+                }
+            } catch (e) {
+                loadingMsg.textContent = '❌ ' + e.message;
+            } finally {
+                aiSplitBtn.disabled = false;
+            }
+        }
+
+        function render() {
+            todoList.innerHTML = '';
+
+            if (todos.length === 0) {
+                todoList.innerHTML = '<div class="empty-state">暂无待办事项，添加一个吧！</div>';
+                return;
+            }
+
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = 'todo-item';
+                li.dataset.id = todo.id;
+                li.innerHTML = `
+                        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                        <span class="todo-text">${escapeHtml(todo.text)}</span>
+                        <button class="todo-delete" aria-label="删除">删除</button>
+                    `;
+                todoList.appendChild(li);
+            });
+        }
+
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (!text) {
+                alert('请输入待办事项');
+                return;
+            }
+            todos.push({
+                id: nextId++,
+                text: text,
+                completed: false
+            });
+            todoInput.value = '';
+            todoInput.focus();
+            saveTodos();
+            render();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+            render();
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos();
+                render();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        addTodoBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // AI 按钮事件
+        toggleAiBtn.addEventListener('click', () => {
+            aiSection.classList.toggle('show');
+            if (aiSection.classList.contains('show')) {
+                apiKeyInput.focus();
+            }
+        });
+
+        aiSplitBtn.addEventListener('click', aiSplitTodo);
+        apiKeyInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && todoInput.value.trim()) {
+                aiSplitTodo();
+            }
+        });
+
+        // 清除全部按钮
+        clearAllBtn.addEventListener('click', () => {
+            if (todos.length === 0) {
+                alert('没有待办事项可清除');
+                return;
+            }
+            if (confirm('确定要删除所有待办事项吗？此操作无法撤销！')) {
+                todos = [];
+                nextId = 1;
+                saveTodos();
+                render();
+                alert('所有待办事项已清除');
+            }
+        });
+
+        todoList.addEventListener('click', function (e) {
+            const target = e.target;
+            const li = target.closest('.todo-item');
+            if (!li) return;
+            const id = Number(li.dataset.id);
+            if (target.classList.contains('todo-delete')) {
+                deleteTodo(id);
+            } else if (target.classList.contains('todo-checkbox')) {
+                toggleTodo(id);
+            }
+        });
+
+        loadTodos();
+        render();
+    </script>
+</body>
+
+</html>
