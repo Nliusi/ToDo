@@ -229,6 +229,180 @@
         #clear-all-btn:hover {
             background: #da190b;
         }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .todo-container {
+                max-width: 100%;
+                max-height: 90vh;
+            }
+
+            .todo-header {
+                padding: 15px;
+                position: relative;
+            }
+
+            .todo-header h1 {
+                font-size: 18px;
+                margin-bottom: 8px;
+            }
+
+            #clear-all-btn {
+                position: static;
+                margin-left: 0;
+                margin-top: 8px;
+                width: 100%;
+                padding: 8px;
+            }
+
+            .todo-input-wrapper {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 12px;
+            }
+
+            #todo-input {
+                flex-basis: 100%;
+                min-width: 0;
+                font-size: 16px;
+            }
+
+            #add-todo-btn,
+            #toggle-ai-btn {
+                flex: 1;
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .todo-list {
+                max-height: 300px;
+            }
+
+            .todo-item {
+                padding: 12px 15px;
+                gap: 8px;
+            }
+
+            .todo-checkbox {
+                min-width: 18px;
+                width: 18px;
+                height: 18px;
+            }
+
+            .todo-text {
+                font-size: 14px;
+            }
+
+            .todo-delete {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+
+            .ai-section {
+                padding: 12px;
+            }
+
+            .ai-key-input {
+                font-size: 14px;
+            }
+
+            #ai-split-btn {
+                width: 100%;
+                padding: 8px;
+                margin-right: 0;
+            }
+
+            .ai-provider-select {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            .todo-header {
+                padding: 10px;
+            }
+
+            .todo-header h1 {
+                font-size: 16px;
+            }
+
+            #clear-all-btn {
+                padding: 6px;
+                font-size: 11px;
+            }
+
+            .todo-input-wrapper {
+                padding: 8px;
+                gap: 6px;
+            }
+
+            #todo-input {
+                font-size: 14px;
+                padding: 8px 10px;
+            }
+
+            #add-todo-btn,
+            #toggle-ai-btn {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+
+            .todo-item {
+                padding: 10px 12px;
+                gap: 6px;
+            }
+
+            .todo-checkbox {
+                min-width: 16px;
+                width: 16px;
+                height: 16px;
+            }
+
+            .todo-text {
+                font-size: 13px;
+            }
+
+            .todo-delete {
+                padding: 3px 6px;
+                font-size: 10px;
+            }
+
+            .ai-section {
+                padding: 10px;
+            }
+
+            .ai-config label {
+                font-size: 11px;
+            }
+
+            .ai-key-input {
+                font-size: 12px;
+                padding: 8px;
+            }
+
+            #ai-split-btn {
+                font-size: 12px;
+                padding: 6px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .todo-container {
+                max-width: 600px;
+            }
+
+            .todo-list {
+                max-height: 500px;
+            }
+        }
     </style>
 </head>
 
@@ -236,7 +410,9 @@
     <div class="todo-container">
         <div class="todo-header">
             <h1>📝 我的待办事项</h1>
-            <button id="clear-all-btn" style="position: absolute; top: 20px; right: 20px; padding: 6px 10px; font-size: 11px;">🗑️ 清除全部</button>
+            <button id="clear-all-btn"
+                style="position: absolute; top: 20px; right: 20px; padding: 6px 10px; font-size: 11px;">🗑️
+                清除全部</button>
         </div>
         <div class="todo-input-wrapper">
             <input type="text" id="todo-input" placeholder="输入新任务...">
